@@ -2,10 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Button, Spinner } from "@/components/atoms";
-import { FormField, PasswordField } from "@/components/molecules";
+import {
+  FormField,
+  PasswordChecklist,
+  PasswordField,
+} from "@/components/molecules";
 import { useRegisterCustomerMutation } from "@/hooks/mutations";
 import {
   registerCustomerSchema,
@@ -18,6 +22,7 @@ export const RegisterCustomerForm = () => {
   const {
     register,
     handleSubmit,
+    control,
     setValue,
     formState: { errors, isSubmitting },
   } = useForm<RegisterCustomerFormValues>({
@@ -30,6 +35,7 @@ export const RegisterCustomerForm = () => {
       birthDate: "",
     },
   });
+  const watchedPassword = useWatch({ control, name: "password" }) ?? "";
 
   const onSubmit = handleSubmit((values) => mutation.mutate(values));
   const isPending = mutation.isPending || isSubmitting;
@@ -105,6 +111,7 @@ export const RegisterCustomerForm = () => {
         error={errors.password?.message}
         {...register("password")}
       />
+      <PasswordChecklist password={watchedPassword} />
       {mutation.isError && (
         <p className="font-body text-error text-sm">
           {(mutation.error as Error)?.message?.includes(

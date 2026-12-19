@@ -1,10 +1,10 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Button, Spinner } from "@/components/atoms";
-import { PasswordField } from "@/components/molecules";
+import { PasswordChecklist, PasswordField } from "@/components/molecules";
 import { useChangePasswordMutation } from "@/hooks/mutations";
 import {
   changePasswordSchema,
@@ -24,6 +24,7 @@ export const ChangePasswordForm = ({
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordSchema),
@@ -33,6 +34,7 @@ export const ChangePasswordForm = ({
       confirmPassword: "",
     },
   });
+  const watchedPassword = useWatch({ control, name: "newPassword" }) ?? "";
 
   const onSubmit = handleSubmit(async ({ currentPassword, newPassword }) => {
     await mutation.mutateAsync({ currentPassword, newPassword });
@@ -57,6 +59,7 @@ export const ChangePasswordForm = ({
         error={errors.newPassword?.message}
         {...register("newPassword")}
       />
+      <PasswordChecklist password={watchedPassword} />
       <PasswordField
         label="Confirmar nova senha"
         autoComplete="new-password"

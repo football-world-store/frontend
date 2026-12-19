@@ -2,10 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Avatar, Button, Icon, Spinner } from "@/components/atoms";
-import { FormField, PasswordField } from "@/components/molecules";
+import {
+  FormField,
+  PasswordChecklist,
+  PasswordField,
+} from "@/components/molecules";
 import {
   useChangeCustomerPasswordMutation,
   useUpdateCustomerProfileMutation,
@@ -155,6 +159,7 @@ const CustomerPasswordForm = () => {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<ChangeCustomerPasswordFormValues>({
@@ -165,6 +170,7 @@ const CustomerPasswordForm = () => {
       confirmPassword: "",
     },
   });
+  const watchedPassword = useWatch({ control, name: "newPassword" }) ?? "";
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -193,6 +199,7 @@ const CustomerPasswordForm = () => {
         error={errors.newPassword?.message}
         {...register("newPassword")}
       />
+      <PasswordChecklist password={watchedPassword} />
       <PasswordField
         label="Confirmar nova senha"
         autoComplete="new-password"
