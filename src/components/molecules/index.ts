@@ -6,6 +6,7 @@ export * from "./ClubTrendChart";
 export * from "./EmptyState";
 export * from "./FormField";
 export * from "./Header";
+export * from "./PasswordChecklist";
 export * from "./PasswordField";
 export * from "./Pagination";
 export * from "./PeriodFilter";

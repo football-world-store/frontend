@@ -1,10 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, type UseFormSetError } from "react-hook-form";
+import { useForm, useWatch, type UseFormSetError } from "react-hook-form";
 
 import { Button, Spinner } from "@/components/atoms";
-import { FormField, PasswordField } from "@/components/molecules";
+import {
+  FormField,
+  PasswordChecklist,
+  PasswordField,
+} from "@/components/molecules";
 import {
   useCreateCustomerMutation,
   useUpdateCustomerMutation,
@@ -45,15 +49,45 @@ const applyDuplicateFieldError = (
   });
 };
 
+const CustomerPasswordFields = ({
+  register,
+  errors,
+  password,
+}: {
+  register: ReturnType<typeof useForm<CustomerFormValues>>["register"];
+  errors: ReturnType<typeof useForm<CustomerFormValues>>["formState"]["errors"];
+  password: string;
+}) => (
+  <>
+    <PasswordField
+      label="Senha de acesso ao portal"
+      autoComplete="new-password"
+      placeholder="Crie uma senha"
+      error={errors.password?.message}
+      {...register("password")}
+    />
+    <PasswordChecklist password={password} />
+    <PasswordField
+      label="Confirmar senha"
+      autoComplete="new-password"
+      placeholder="Repita a senha"
+      error={errors.confirmPassword?.message}
+      {...register("confirmPassword")}
+    />
+  </>
+);
+
 const CustomerFields = ({
   register,
   errors,
   setValue,
+  password = "",
   showPassword = false,
 }: {
   register: ReturnType<typeof useForm<CustomerFormValues>>["register"];
   errors: ReturnType<typeof useForm<CustomerFormValues>>["formState"]["errors"];
   setValue: ReturnType<typeof useForm<CustomerFormValues>>["setValue"];
+  password?: string;
   showPassword?: boolean;
 }) => (
   <>
@@ -92,12 +126,10 @@ const CustomerFields = ({
       {...register("birthDate")}
     />
     {showPassword ? (
-      <PasswordField
-        label="Senha de acesso ao portal"
-        autoComplete="new-password"
-        placeholder="Mínimo de 8 caracteres"
-        error={errors.password?.message}
-        {...register("password")}
+      <CustomerPasswordFields
+        register={register}
+        errors={errors}
+        password={password}
       />
     ) : null}
     <FormField
@@ -148,6 +180,7 @@ const CreateCustomerForm = ({ onSuccess, onCancel }: CustomerFormProps) => {
     handleSubmit,
     setValue,
     setError,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<CustomerFormValues>({
     resolver: zodResolver(customerSchema),
@@ -156,10 +189,12 @@ const CreateCustomerForm = ({ onSuccess, onCancel }: CustomerFormProps) => {
       phone: "",
       email: "",
       password: "",
+      confirmPassword: "",
       notes: "",
       birthDate: "",
     },
   });
+  const watchedPassword = useWatch({ control, name: "password" }) ?? "";
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -186,6 +221,7 @@ const CreateCustomerForm = ({ onSuccess, onCancel }: CustomerFormProps) => {
         register={register}
         errors={errors}
         setValue={setValue}
+        password={watchedPassword}
         showPassword
       />
       <FormFooter

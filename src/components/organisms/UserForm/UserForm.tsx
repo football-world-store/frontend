@@ -2,11 +2,16 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { Button, Spinner } from "@/components/atoms";
-import { FormField, PasswordField, SelectField } from "@/components/molecules";
+import {
+  FormField,
+  PasswordChecklist,
+  PasswordField,
+  SelectField,
+} from "@/components/molecules";
 import {
   useAdminResetPasswordMutation,
   useCreateUserMutation,
@@ -16,6 +21,7 @@ import {
   USER_ROLE_OPTIONS,
   userSchema,
   type UserFormValues,
+  PASSWORD_RULES,
 } from "@/lib/validations";
 import type { SystemUser } from "@/types";
 
@@ -32,7 +38,9 @@ type EditUserFormValues = z.infer<typeof editUserSchema>;
 const CreateUserFields = ({
   register,
   errors,
+  password,
 }: {
+  password: string;
   register: ReturnType<typeof useForm<UserFormValues>>["register"];
   errors: ReturnType<typeof useForm<UserFormValues>>["formState"]["errors"];
 }) => (
@@ -53,10 +61,11 @@ const CreateUserFields = ({
     <PasswordField
       label="Senha provisória"
       autoComplete="new-password"
-      placeholder="Mínimo 8 caracteres"
+      placeholder="Crie uma senha"
       error={errors.password?.message}
       {...register("password")}
     />
+    <PasswordChecklist password={password} />
     <SelectField
       label="Perfil"
       options={USER_ROLE_OPTIONS}
@@ -105,11 +114,13 @@ const CreateUserForm = ({ onSuccess, onCancel }: UserFormProps) => {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<UserFormValues>({
     resolver: zodResolver(userSchema),
     defaultValues: { name: "", email: "", password: "", role: "EMPLOYEE" },
   });
+  const watchedPassword = useWatch({ control, name: "password" }) ?? "";
 
   const onSubmit = handleSubmit(async (values) => {
     await mutation.mutateAsync(values);
@@ -120,7 +131,11 @@ const CreateUserForm = ({ onSuccess, onCancel }: UserFormProps) => {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-      <CreateUserFields register={register} errors={errors} />
+      <CreateUserFields
+        register={register}
+        errors={errors}
+        password={watchedPassword}
+      />
       <p className="font-label text-xs text-on-surface-variant">
         O usuário poderá trocar a senha após o primeiro acesso.
       </p>
@@ -156,7 +171,12 @@ const EditUserForm = ({
     },
   });
 
+  const isNewPasswordInvalid =
+    newPassword !== "" &&
+    !PASSWORD_RULES.every((rule) => rule.test(newPassword));
+
   const onSubmit = handleSubmit(async (values) => {
+    if (isNewPasswordInvalid) return;
     await mutation.mutateAsync({ id: user.id, ...values });
     if (newPassword) {
       await resetPasswordMutation.mutateAsync({ id: user.id, newPassword });
@@ -177,10 +197,16 @@ const EditUserForm = ({
         <PasswordField
           label="Nova senha"
           autoComplete="new-password"
-          placeholder="Mínimo 8 caracteres, maiúscula, minúscula e número"
+          placeholder="Crie uma nova senha"
+          error={
+            isNewPasswordInvalid
+              ? "A senha não atende a todos os requisitos"
+              : undefined
+          }
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
         />
+        {newPassword ? <PasswordChecklist password={newPassword} /> : null}
       </div>
       <FormFooter
         onCancel={onCancel}

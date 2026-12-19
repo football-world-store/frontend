@@ -2,10 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Button, Spinner } from "@/components/atoms";
-import { FormField, PasswordField } from "@/components/molecules";
+import {
+  FormField,
+  PasswordChecklist,
+  PasswordField,
+} from "@/components/molecules";
 import { useResetPasswordMutation } from "@/hooks/mutations";
 import {
   resetPasswordSchema,
@@ -22,6 +26,7 @@ export const ResetPasswordForm = () => {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
@@ -31,6 +36,7 @@ export const ResetPasswordForm = () => {
       confirmPassword: "",
     },
   });
+  const watchedPassword = useWatch({ control, name: "newPassword" }) ?? "";
 
   const onSubmit = handleSubmit((values) => mutation.mutate(values));
 
@@ -54,6 +60,7 @@ export const ResetPasswordForm = () => {
         error={errors.newPassword?.message}
         {...register("newPassword")}
       />
+      <PasswordChecklist password={watchedPassword} />
       <PasswordField
         label="Confirmar senha"
         autoComplete="new-password"

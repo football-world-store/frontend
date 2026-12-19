@@ -4,6 +4,7 @@ import {
   emailField,
   nameField,
   passwordField,
+  strongPasswordField,
   PASSWORD_MIN_LENGTH,
   VALIDATION_MESSAGES,
 } from "./shared";
@@ -43,7 +44,7 @@ export const registerUserSchema = z
   .object({
     name: nameField,
     email: emailField,
-    password: passwordField,
+    password: strongPasswordField,
     confirmPassword: passwordConfirmField,
   })
   .refine(
@@ -54,7 +55,7 @@ export const registerUserSchema = z
 export const resetPasswordSchema = z
   .object({
     token: z.string().min(1, VALIDATION_MESSAGES.tokenRequired),
-    newPassword: passwordField,
+    newPassword: strongPasswordField,
     confirmPassword: passwordConfirmField,
   })
   .refine(samePasswordsRule.predicate, samePasswordsRule.options);
@@ -62,7 +63,7 @@ export const resetPasswordSchema = z
 export const changePasswordSchema = z
   .object({
     currentPassword: passwordField,
-    newPassword: passwordField,
+    newPassword: strongPasswordField,
     confirmPassword: passwordConfirmField,
   })
   .refine(samePasswordsRule.predicate, samePasswordsRule.options);
